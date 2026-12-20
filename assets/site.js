@@ -256,7 +256,7 @@
       el.textContent = ship ? money(ship) : '—';
     });
     document.querySelectorAll('[data-total]').forEach(function (el) {
-      el.textContent = money(sub + ship);
+      el.textContent = ship ? money(sub + ship) : '—';
     });
   }
 

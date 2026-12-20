@@ -244,7 +244,7 @@
     var sel = document.querySelector('select[name="city"]');
     if (!sel) return 0;
     var o = sel.options[sel.selectedIndex];
-    var p = o ? parseInt(o.getAttribute('data-ship'), 10) : 0;
+    var p = o ? parseInt(o.getAttribute('data-gov-ship'), 10) : 0;
     return isNaN(p) ? 0 : p;
   }
 

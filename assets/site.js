@@ -33,6 +33,9 @@
       head: 'طلب جديد من فرشه',
       sendFail: 'مقدرناش نفتح واتساب. انسخ الطلب وابعته لنا.',
       unit: 'ج.م',
+      items: 'إجمالي المنتجات',
+      ship: 'الشحن',
+      grand: 'الإجمالي الكلي',
       remove: 'شيل'
     },
     en: {
@@ -63,6 +66,9 @@
       head: 'New FARSHA order',
       sendFail: 'Could not open WhatsApp. Copy the order and send it to us.',
       unit: 'EGP',
+      items: 'Items total',
+      ship: 'Delivery',
+      grand: 'Grand total',
       remove: 'Remove'
     }
   }[L];
@@ -234,9 +240,23 @@
     });
   }
 
+  function shipPrice() {
+    var sel = document.querySelector('select[name="city"]');
+    if (!sel) return 0;
+    var o = sel.options[sel.selectedIndex];
+    var p = o ? parseInt(o.getAttribute('data-ship'), 10) : 0;
+    return isNaN(p) ? 0 : p;
+  }
+
   function renderSummary() {
-    document.querySelectorAll('[data-subtotal]').forEach(function (el) {
-      el.textContent = money(subtotal());
+    var sub = subtotal();
+    var ship = shipPrice();
+    document.querySelectorAll('[data-subtotal]').forEach(function (el) { el.textContent = money(sub); });
+    document.querySelectorAll('[data-ship]').forEach(function (el) {
+      el.textContent = ship ? money(ship) : '—';
+    });
+    document.querySelectorAll('[data-total]').forEach(function (el) {
+      el.textContent = money(sub + ship);
     });
   }
 
@@ -257,13 +277,20 @@
     if (f.notes) ar.push(T.notes + ': ' + f.notes);
     ar.push('──────────', 'المنتجات:');
     ar = ar.concat(lines);
-    ar.push('──────────', T.subtotal + ': ' + money(subtotal()), T.cod);
+    var sub = subtotal(), ship = shipPrice();
+    ar.push('──────────',
+      T.items + ': ' + money(sub),
+      T.ship + ' (' + f.city + '): ' + money(ship),
+      T.grand + ': ' + money(sub + ship),
+      T.cod);
     return ar.join('\n');
   }
 
   function initCheckout() {
     var form = document.querySelector('[data-checkout]');
     if (!form) return;
+    var sel = form.querySelector('select[name="city"]');
+    if (sel) sel.addEventListener('change', renderSummary);
     renderSummary();
     var wa = form.getAttribute('data-wa');
     form.addEventListener('submit', function (ev) {
@@ -279,7 +306,7 @@
       }
       mark('name', f.name.length >= 2, T.reqName);
       mark('phone', /^(\+?20|0)?1[0125]\d{8}$/.test(f.phone), T.reqPhone);
-      mark('city', f.city.length >= 2, T.reqCity);
+      mark('city', f.city.length >= 1, T.reqCity);
       mark('addr', f.addr.length >= 6, T.reqAddr);
       if (!read().length) { alert(T.reqEmpty); return; }
       if (bad) { form.querySelector('.field.err input, .field.err textarea').focus(); return; }

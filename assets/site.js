@@ -78,7 +78,7 @@
     paintCount(items);
   }
   function money(n) {
-    return new Intl.NumberFormat(L === 'ar' ? 'ar-EG' : 'en-EG', { maximumFractionDigits: 0 }).format(n) + ' ' + T.unit;
+    return new Intl.NumberFormat(L === 'ar' ? 'ar-EG-u-nu-latn' : 'en-EG', { maximumFractionDigits: 0 }).format(n) + ' ' + T.unit;
   }
   function paintCount(items) {
     items = items || read();
